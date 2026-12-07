@@ -1619,7 +1619,7 @@ refreshSubChoices();
 updateFitnessDisplay();
 
 requestAnimationFrame(loop);
-
+<!-- Latest game update -->
 })();
 </script>
 </body>
