@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ultimate Football Champions</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b12;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;z-index:5;top:8px;left:50%;transform:translateX(-50%);min-width:220px;padding:8px 14px;border:1px solid #ffffff66;border-radius:12px;background:#07100ded;color:#fff;text-align:center;pointer-events:none}
+#score{font-size:23px;font-weight:800}
+#teams{font-size:10px;color:#ddd;margin-top:2px}
+#clock{font-size:13px;margin-top:3px}
+#message{font-size:11px;color:#ffdf62;margin-top:4px;min-height:13px}
+#sound{position:fixed;z-index:8;right:8px;top:8px;border:1px solid #ffffff99;border-radius:9px;padding:9px 11px;background:#142b23;color:#fff;font-weight:bold;font-size:11px}
+#help{position:fixed;z-index:4;left:8px;top:94px;padding:7px 9px;border-radius:8px;background:#0009;color:#fff;font-size:10px;line-height:1.5;pointer-events:none}
+#pad{position:fixed;z-index:7;left:12px;bottom:14px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:4px}
+.ctrl{border:1px solid #ffffff99;border-radius:11px;background:#152c25e8;color:white;font-size:21px;touch-action:none}
+#up{grid-column:2}
+#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
+#actions{position:fixed;z-index:7;right:10px;bottom:20px;display:flex;gap:6px;align-items:center}
+.act{width:58px;height:58px;border:2px solid #fff;border-radius:50%;font-size:9px;font-weight:bold;color:#111;touch-action:none}
+#shoot{background:#f2b900}
+#pass{background:#49d6ee}
+#tackle{background:#ef6969}
+#switch{background:#8de06d}
+#skill{background:#c58cff}
+#featureBar{position:fixed;z-index:8;right:8px;top:52px;display:flex;gap:5px}
+#featureBar button{border:1px solid #ffffff99;border-radius:8px;padding:7px 9px;background:#142b23;color:#fff;font-size:10px;font-weight:bold}
+#weatherFx{position:fixed;inset:0;pointer-events:none;z-index:3}
+#refBadge{position:fixed;z-index:6;left:8px;top:180px;padding:6px 8px;border-radius:8px;background:#0009;color:#fff;font-size:10px;pointer-events:none}
+#leaguePanel .panel,#optionsPanel .panel,#penaltyPanel .panel{max-height:88vh;overflow:auto}
+#leagueTable{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
+#leagueTable th,#leagueTable td{padding:7px 4px;border-bottom:1px solid #ffffff33;text-align:center}
+#leagueTable th:first-child,#leagueTable td:first-child{text-align:left}
+#leagueTable th{color:#f2c52e}
+#penaltyPanel{z-index:24}
+#penaltyText{font-size:16px;color:#ffe34b;font-weight:bold;min-height:42px}
+#weatherLabel{font-size:12px;color:#b8e7ff;margin-top:8px}
+@media(max-width:520px){#featureBar{top:48px;right:5px}#featureBar button{padding:6px;font-size:9px}#refBadge{top:205px}}
+#start{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);padding:13px 22px;border:0;border-radius:12px;background:#f2c52e;color:#15251b;font-weight:900;font-size:16px;box-shadow:0 4px 18px #0008}
+#subButton{position:fixed;z-index:8;left:8px;top:8px;padding:9px 11px;border:1px solid #ffffff99;border-radius:9px;background:#142b23;color:#fff;font-weight:bold;font-size:11px}
+#subPanel .panel{max-height:85vh;overflow:auto}
+#subPanel label{display:block;text-align:left;margin:14px 0 6px;font-size:13px;color:#f2c52e}
+#subPanel select{width:100%;padding:12px;border:1px solid #ffffff66;border-radius:8px;background:#fff;color:#14251b;font-size:14px}
+#subPanel button.secondary{background:#d8e1dc;margin-left:6px}
+#subStatus{font-size:13px;color:#ffe34b;min-height:18px}
+
+.overlay{display:none;position:fixed;z-index:20;inset:0;background:#000c;align-items:center;justify-content:center;padding:20px}
+.panel{width:min(90%,360px);padding:25px 20px;border:2px solid #f2c52e;border-radius:18px;background:#10271c;color:white;text-align:center;box-shadow:0 8px 30px #000b}
+.panel h1{margin:0 0 12px;color:#f2c52e;font-size:30px}
+.panel p{font-size:15px;line-height:1.5}
+.panel button{margin-top:12px;padding:13px 18px;border:0;border-radius:10px;background:#f2c52e;color:#14251b;font-weight:900;font-size:14px}
+#celebration{display:none;position:fixed;z-index:12;left:50%;top:36%;transform:translate(-50%,-50%);width:90%;text-align:center;color:#ffe34b;font-weight:900;font-size:clamp(25px,7vw,48px);text-shadow:3px 3px 5px #000;pointer-events:none;animation:goalPop .45s infinite alternate}
+@keyframes goalPop{from{scale:1}to{scale:1.08}}
+@media(max-width:390px){
+ .act{width:51px;height:51px;font-size:8px}
+ #pad{grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px)}
+}
+
+#real3DPanel{display:none;position:fixed;z-index:40;inset:0;background:#071425;color:#fff;overflow:auto;padding:12px}
+#real3DPanel .previewTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px 14px}
+#real3DPanel h2{font-size:17px;margin:0;color:#f2c52e}
+#real3DPanel button{border:0;border-radius:9px;padding:10px 13px;background:#f2c52e;color:#14251b;font-weight:900}
+#real3DPanel .previewCard{background:#12243a;border:1px solid #34516d;border-radius:13px;overflow:hidden;margin-bottom:14px}
+#real3DPanel .previewCard h3{margin:0;padding:12px;background:#1b3550;font-size:15px}
+#real3DPanel model-viewer{display:block;width:100%;height: min(48vh,390px);background:linear-gradient(#9cc9e4,#e7eef2)}
+#real3DPanel .previewCard p{font-size:12px;line-height:1.5;padding:0 12px;color:#d4dfeb}
+#real3DPanel .previewNote{font-size:12px;line-height:1.5;color:#ffe28a;padding:10px;background:#203a2c;border-radius:9px;margin-bottom:12px}
+
+</style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+
+<canvas id="game" aria-label="Ultimate Football Champions football game"></canvas>
+
+<div id="hud">
+ <div id="score">FRE 0 - 0 OPP</div>
+ <div id="teams">FREETOWN UNITED vs OPPONENTS</div>
+ <div id="clock">00:00</div>
+ <div id="fitness" style="font-size:12px;color:#7dff9b;margin-top:4px">FITNESS: 100%</div>
+ <div id="message">TAP START TO PLAY</div>
+</div>
+
+<button id="sound" type="button">SOUND: OFF</button>
+<button id="subButton" type="button">SUBSTITUTIONS (0/5)</button>
+<div id="featureBar">
+ <button id="optionsButton">STADIUM</button>
+ <button id="leagueButton">LEAGUE</button>
+ <button id="real3DButton">3D VIEW</button>
+</div>
+<div id="refBadge">REFEREE: READY | CARDS: 0</div>
+<canvas id="weatherFx"></canvas>
+
+<div id="help">
+ Move: WASD / arrows<br>
+ Shoot: SPACE<br>
+ Pass: P<br>
+ Tackle: T<br>
+ Switch: C<br> Sprint: SHIFT / SPRINT BUTTON
+</div>
+
+<div id="pad">
+ <button class="ctrl" id="up">▲</button>
+ <button class="ctrl" id="left">◀</button>
+ <button class="ctrl" id="down">▼</button>
+ <button class="ctrl" id="right">▶</button>
+</div>
+
+<div id="actions">
+ <button class="act" id="sprint" style="background:#7dff9b">SPRINT</button>
+ <button class="act" id="switch">SWITCH</button>\n <button class="act" id="skill">SKILL</button>
+ <button class="act" id="tackle">TACKLE</button>
+ <button class="act" id="pass">PASS</button>
+ <button class="act" id="shoot">SHOOT</button>
+</div>
+
+<button id="start" type="button">START MATCH</button>
+
+<div id="celebration">GOAL!</div>
+
+<div class="overlay" id="halfPanel">
+ <div class="panel">
+  <h1>HALF TIME!</h1>
+  <p id="halfScore">Freetown United 0 - 0 Opponents</p>
+  <p>Take a breath. The second half is about to begin!</p>
+  <button id="continueMatch">START SECOND HALF</button>
+ </div>
+</div>
+
+<div class="overlay" id="fullPanel">
+ <div class="panel">
+  <h1>FULL TIME!</h1>
+  <p id="finalScore">Freetown United 0 - 0 Opponents</p>
+  <p id="motmText">Man of the Match: To be announced</p>
+  <button id="replay">PLAY AGAIN</button>
+ </div>
+</div>
+<div class="overlay" id="optionsPanel">
+ <div class="panel">
+  <h1>STADIUM OPTIONS</h1>
+  <p>Choose match conditions.</p>
+  <label>WEATHER</label>
+  <select id="weatherSelect"><option value="clear">Clear</option><option value="rain">Rain</option></select>
+  <label>TIME OF DAY</label>
+  <select id="timeSelect"><option value="day">Day match</option><option value="night">Night match</option></select>
+  <p id="weatherLabel">Clear weather · Day match</p>
+  <button id="applyOptions">APPLY OPTIONS</button>
+  <button class="secondary" id="closeOptions">CLOSE</button>
+ </div>
+</div>
+<div class="overlay" id="leaguePanel">
+ <div class="panel">
+  <h1>FREETOWN LEAGUE</h1>
+  <p id="leagueSummary">League standings</p>
+  <table id="leagueTable"><thead><tr><th>TEAM</th><th>P</th><th>W</th><th>D</th><th>L</th><th>PTS</th></tr></thead><tbody></tbody></table>
+  <p id="leagueFixture">Your next fixture: Freetown United vs Opponents</p>
+  <p id="trophyText"></p>
+  <button id="closeLeague">CLOSE</button>
+ </div>
+</div>
+<div class="overlay" id="penaltyPanel">
+ <div class="panel">
+  <h1>PENALTY SHOOTOUT</h1>
+  <p id="penaltyScore">Freetown United 0 - 0 Opponents</p>
+  <p id="penaltyText">Take your penalty!</p>
+  <button id="takePenalty">TAKE PENALTY</button>
+ </div>
+</div>
+<div class="overlay" id="subPanel">
+ <div class="panel">
+  <h1>SUBSTITUTIONS</h1>
+  <p id="subStatus">Choose a player to take off and a substitute to bring on.</p>
+  <label for="subOut">PLAYER TO TAKE OFF</label>
+  <select id="subOut"></select>
+  <label for="subIn">SUBSTITUTE TO BRING ON</label>
+  <select id="subIn"></select>
+  <button id="makeSub">CONFIRM SUBSTITUTION</button>
+  <button class="secondary" id="closeSubs">CLOSE</button>
+ </div>
+</div>
+
+
+<div id="real3DPanel">
+ <div class="previewTop">
+  <h2>ULTIMATE FOOTBALL CHAMPIONS 3D</h2>
+  <button id="closeReal3D">BACK TO MATCH</button>
+ </div>
+ <div class="previewNote"><b>3D visual integration – Stage 1.</b> Your existing football game remains intact. Open and rotate the 3D models below. These are preview assets; they are not yet the live match players. We will next replace the prototype sprites and connect animated models to gameplay.</div>
+ <section class="previewCard">
+  <h3>Realistic stadium model</h3>
+  <model-viewer src="https://www.innerscene.com/api/library/football-stadium-f7b93967/download" alt="3D football stadium" camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1" loading="eager">
+   <div slot="poster" style="padding:20px;color:#14283b">Loading stadium model…</div>
+  </model-viewer>
+  <p>Drag to rotate and pinch to zoom. Requires internet access and a compatible browser.</p>
+ </section>
+ <section class="previewCard">
+  <h3>3D footballer model</h3>
+  <model-viewer src="https://cdn.mint.gg/owned-artifacts/03e637fa090f6c80fa18efc99b3f944c1988972647590c5ffade036bb9664bd5" alt="3D footballer character" camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1.1" loading="eager">
+   <div slot="poster" style="padding:20px;color:#14283b">Loading footballer model…</div>
+  </model-viewer>
+  <p>This is a starting character asset, not yet wearing Freetown United's custom blue-and-green kit.</p>
+ </section>
+</div>
+
+<script>
+"use strict";
+
+(function(){
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const weatherCanvas=document.getElementById("weatherFx");
+const weatherCtx=weatherCanvas.getContext("2d");
+function resizeWeather(){weatherCanvas.width=innerWidth;weatherCanvas.height=innerHeight;}
+window.addEventListener("resize",resizeWeather);resizeWeather();
+
+if(!ctx){
+ document.getElementById("message").textContent="Canvas is not supported in this browser";
+ return;
+}
+
+const $=id=>document.getElementById(id);
+
+let W=innerWidth,H=innerHeight,dpr=1;
+
+function resize(){
+ dpr=Math.min(window.devicePixelRatio||1,2);
+ W=innerWidth;
+ H=innerHeight;
+ canvas.width=Math.floor(W*dpr);
+ canvas.height=Math.floor(H*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=(a,b)=>a+Math.random()*(b-a);
+
+let players=[],home=[],away=[],ball;
+let active,carrier=null;
+let started=false,finished=false;
+let halftimePaused=false,halfTimeReached=false;
+
+let homeScore=0,awayScore=0,seconds=0;
+let last=0,lastAction=0,lastTackle=0;
+let soundOn=false,audio=null,crowd=null,lastCommentary=0;
+
+let lastHomeTouch=null,lastAwayTouch=null;
+let celebrationUntil=0;
+let celebrationSide=null;
+let weatherMode="clear",timeMode="day",rainDrops=[];
+let fouls=0,yellowCards=0,redCards=0,skillCooldown=0;
+let freeKickUntil=0,freeKickSide=null,freeKickSpot=null;
+let referee={x:4,z:0};
+let sentOff=new Set();
+let penaltyMode=false,penaltyTurn=0,homePenalties=0,awayPenalties=0,penaltyAttempts=0;
+let league=[ 
+ {name:"Freetown United",p:0,w:0,d:0,l:0,pts:0,gf:0,ga:0},
+ {name:"Bo Rangers",p:0,w:0,d:0,l:0,pts:0,gf:0,ga:0},
+ {name:"East End Lions",p:0,w:0,d:0,l:0,pts:0,gf:0,ga:0},
+ {name:"Opponents",p:0,w:0,d:0,l:0,pts:0,gf:0,ga:0}
+];
+let leaguePlayed=false;
+
+const keys=Object.create(null);
+
+function speak(text,priority=false){
+ if(!soundOn||!("speechSynthesis" in window)||!text)return;
+
+ try{
+  const synth=window.speechSynthesis;
+  if(priority)synth.cancel();
+
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-GB";
+  u.rate=.94;
+  u.pitch=1;
+  u.volume=1;
+
+  const voices=synth.getVoices();
+  const v=voices.find(x=>/^en(-|_)(GB|US|AU|ZA)/i.test(x.lang))
+       ||voices.find(x=>/^en/i.test(x.lang));
+
+  if(v)u.voice=v;
+  synth.speak(u);
+
+ }catch(e){
+  console.warn("Speech unavailable",e);
+ }
+}
+
+function say(text){
+ speak(text,true);
+}
+
+function commentary(text){
+ const now=performance.now();
+
+ if(now-lastCommentary<900)return;
+
+ lastCommentary=now;
+ speak(text,false);
+}
+
+function audioStart(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+
+ if(!AC)return false;
+
+ try{
+  if(!audio)audio=new AC();
+  if(audio.state==="suspended")audio.resume();
+
+  if(!crowd){
+   const length=audio.sampleRate;
+   const buffer=audio.createBuffer(1,length,audio.sampleRate);
+   const data=buffer.getChannelData(0);
+
+   for(let i=0;i<length;i++){
+    data[i]=(Math.random()*2-1)*.18;
+   }
+
+   const src=audio.createBufferSource();
+   src.buffer=buffer;
+   src.loop=true;
+
+   const filter=audio.createBiquadFilter();
+   filter.type="lowpass";
+   filter.frequency.value=700;
+
+   const gain=audio.createGain();
+   gain.gain.value=.025;
+
+   src.connect(filter);
+   filter.connect(gain);
+   gain.connect(audio.destination);
+   src.start();
+
+   crowd={gain,src};
+  }
+
+  return true;
+
+ }catch(e){
+  console.warn("Audio unavailable",e);
+  return false;
+ }
+}
+
+function beep(freq=660,duration=.16){
+ if(!soundOn||!audio||audio.state!=="running")return;
+
+ try{
+  const o=audio.createOscillator();
+  const g=audio.createGain();
+  const t=audio.currentTime;
+
+  o.frequency.value=freq;
+  o.type="sine";
+
+  g.gain.setValueAtTime(.07,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+duration);
+
+  o.connect(g);
+  g.connect(audio.destination);
+
+  o.start(t);
+  o.stop(t+duration);
+
+ }catch(e){}
+}
+
+$("sound").addEventListener("click",()=>{
+ if(soundOn){
+  soundOn=false;
+  $("sound").textContent="SOUND: OFF";
+
+  if(crowd&&audio){
+   crowd.gain.gain.setTargetAtTime(0,audio.currentTime,.1);
+  }
+
+  if("speechSynthesis"in window){
+   window.speechSynthesis.cancel();
+  }
+
+  return;
+ }
+
+ const ok=audioStart();
+ soundOn=true;
+ $("sound").textContent="SOUND: ON";
+
+ if(crowd&&audio){
+  crowd.gain.gain.setTargetAtTime(.035,audio.currentTime,.15);
+ }
+
+ beep(660);
+ setTimeout(()=>beep(880),180);
+
+ say("Sound is on. Welcome to Ultimate Football Champions.");
+
+ setMessage(ok?"SOUND ENABLED":"VOICE ENABLED - DEVICE AUDIO UNAVAILABLE");
+});
+
+function setMessage(t){
+ $("message").textContent=t;
+}
+
+function updateScore(){
+ $("score").textContent="FRE "+homeScore+" - "+awayScore+" OPP";
+}
+
+function updateClock(){
+ $("clock").textContent=
+  String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+  String(Math.floor(seconds%60)).padStart(2,"0");
+}
+
+const pitch={w:70,h:104};
+
+function makePlayer(name,team,role,x,z){
+ const p={
+  name,team,role,x,z,
+  vx:0,vz:0,
+  homeX:x,homeZ:z,
+  angle:team==="home"?Math.PI:0,
+  speed:role==="GK"?3.5:5.2,
+  phase:rand(0,6),
+  cool:0,
+  goals:0,
+  matchPoints:0,
+  fitness:100,
+  injuredUntil:0
+ };
+
+ players.push(p);
+ (team==="home"?home:away).push(p);
+
+ return p;
+}
+
+const keeper=makePlayer("Prince","home","GK",0,46);
+
+makePlayer("Ansumana Arnold","home","RB",-25,32);
+makePlayer("Oyaga","home","CB",-8,35);
+makePlayer("Samuelson","home","CB",8,35);
+makePlayer("J D Wuri","home","LB",25,32);
+
+makePlayer("Dumbuya Jnr","home","CM",-10,18);
+makePlayer("Avay Spikes","home","CM",10,18);
+makePlayer("Jonathan","home","LW",-22,2);
+
+active=makePlayer("Adonish","home","CAM",0,7);
+
+makePlayer("Steven","home","RW",22,2);
+makePlayer("Ibrahim Prof","home","ST",0,-14);
+
+const oppKeeper=makePlayer("Opponent GK","away","GK",0,-46);
+
+makePlayer("Away RB","away","RB",-25,-32);
+makePlayer("Away CB1","away","CB",-8,-35);
+makePlayer("Away CB2","away","CB",8,-35);
+makePlayer("Away LB","away","LB",25,-32);
+
+makePlayer("Away CM1","away","CM",-15,-17);
+makePlayer("Away CM2","away","CM",0,-20);
+makePlayer("Away CM3","away","CM",15,-17);
+
+makePlayer("Away LW","away","LW",-22,-4);
+makePlayer("Away ST","away","ST",0,-8);
+makePlayer("Away RW","away","RW",22,-4);
+
+ball={x:0,z:8,vx:0,vz:0};
+
+const startingHome=home.slice();
+const startingBench=[
+ {name:"Mohamed Kamara",team:"home",role:"ST",x:0,z:-14,speed:5.2,phase:0,cool:0,goals:0,matchPoints:0,fitness:100,injuredUntil:0},
+ {name:"Abdul Sesay",team:"home",role:"CM",x:10,z:18,speed:5.2,phase:0,cool:0,goals:0,matchPoints:0,fitness:100,injuredUntil:0},
+ {name:"Ibrahim Bangura",team:"home",role:"CB",x:8,z:35,speed:5.2,phase:0,cool:0,goals:0,matchPoints:0,fitness:100,injuredUntil:0},
+ {name:"Kallon",team:"home",role:"LW",x:-22,z:2,speed:5.2,phase:0,cool:0,goals:0,matchPoints:0,fitness:100,injuredUntil:0},
+ {name:"Sorie",team:"home",role:"RB",x:-25,z:32,speed:5.2,phase:0,cool:0,goals:0,matchPoints:0,fitness:100,injuredUntil:0},
+ {name:"Mustapha",team:"home",role:"GK",x:0,z:46,speed:3.5,phase:0,cool:0,goals:0,matchPoints:0,fitness:100,injuredUntil:0},
+ {name:"Alie Conteh",team:"home",role:"RW",x:22,z:2,speed:5.2,phase:0,cool:0,goals:0,matchPoints:0,fitness:100,injuredUntil:0}
+];
+let bench=startingBench.map(p=>({...p}));
+let substitutionsMade=0;
+const MAX_SUBSTITUTIONS=5;
+
+function updateSubButton(){
+ $("subButton").textContent="SUBSTITUTIONS ("+substitutionsMade+"/"+MAX_SUBSTITUTIONS+")";
+}
+
+function resetPositions(){
+ for(const p of players){
+  p.x=p.homeX;
+  p.z=p.homeZ;
+  p.vx=p.vz=0;
+  p.cool=0;
+ }
+
+ ball.x=0;
+ ball.z=8;
+ ball.vx=ball.vz=0;
+
+ carrier=null;
+ active=home.find(p=>p.name==="Adonish")||home[8];
+
+ lastHomeTouch=null;
+ lastAwayTouch=null;
+}
+
+function refreshSubChoices(){
+ const out=$("subOut"),incoming=$("subIn");
+ out.innerHTML="";
+ incoming.innerHTML="";
+
+ for(const p of home){
+  if(p.role==="GK")continue;
+  const option=document.createElement("option");
+  option.value=p.name;
+  option.textContent=p.name+" ("+p.role+")";
+  out.appendChild(option);
+ }
+
+ for(const p of bench){
+  if(p.role==="GK")continue;
+  const option=document.createElement("option");
+  option.value=p.name;
+  option.textContent=p.name+" ("+p.role+")";
+  incoming.appendChild(option);
+ }
+
+ $("subStatus").textContent="Substitutions used: "+substitutionsMade+" of "+MAX_SUBSTITUTIONS+". Goalkeepers cannot be substituted.";
+}
+
+function openSubstitutions(){
+ if(finished||!started){
+  $("subStatus").textContent="Start the match before making substitutions.";
+  $("subPanel").style.display="flex";
+  refreshSubChoices();
+  return;
+ }
+ if(substitutionsMade>=MAX_SUBSTITUTIONS){
+  $("subStatus").textContent="You have used all 5 substitutions.";
+  $("subPanel").style.display="flex";
+  refreshSubChoices();
+  return;
+ }
+ refreshSubChoices();
+ $("subPanel").style.display="flex";
+}
+
+function makeSubstitution(){
+ if(!started||finished){
+  $("subStatus").textContent="You can make substitutions during the match or at half-time.";
+  return;
+ }
+ if(substitutionsMade>=MAX_SUBSTITUTIONS){
+  $("subStatus").textContent="You have used all 5 substitutions.";
+  return;
+ }
+
+ const outgoing=home.find(p=>p.name===$("subOut").value);
+ const benchIndex=bench.findIndex(p=>p.name===$("subIn").value);
+ const incoming=bench[benchIndex];
+
+ if(!outgoing||!incoming){
+  $("subStatus").textContent="Please choose both players.";
+  return;
+ }
+ if(outgoing.role==="GK"||incoming.role==="GK"){
+  $("subStatus").textContent="Goalkeeper substitutions are not available.";
+  return;
+ }
+
+ const index=home.indexOf(outgoing);
+ const slot={x:outgoing.homeX,z:outgoing.homeZ,role:outgoing.role};
+
+ incoming.role=slot.role;
+ incoming.homeX=slot.x;
+ incoming.homeZ=slot.z;
+ incoming.x=slot.x;
+ incoming.z=slot.z;
+ incoming.vx=0;
+ incoming.vz=0;
+ incoming.cool=0;
+ incoming.goals=incoming.goals||0;
+ incoming.matchPoints=incoming.matchPoints||0;
+
+ if(carrier===outgoing){
+  carrier=incoming;
+ }
+ if(active===outgoing){
+  active=incoming;
+ }
+
+ home[index]=incoming;
+ players=players.filter(p=>p!==outgoing);
+ players.push(incoming);
+
+ bench.splice(benchIndex,1);
+ bench.push(outgoing);
+
+ substitutionsMade++;
+ updateSubButton();
+
+ $("subStatus").textContent=outgoing.name+" replaced by "+incoming.name+".";
+ setMessage("SUBSTITUTION: "+incoming.name.toUpperCase()+" ON");
+
+ commentary("Substitution for Freetown United. "+incoming.name+" replaces "+outgoing.name+".");
+
+ refreshSubChoices();
+
+ if(bench.filter(p=>p.role!=="GK").length===0){
+  $("makeSub").disabled=true;
+ }
+}
+
+$("optionsButton").addEventListener("click",()=>{$("optionsPanel").style.display="flex";});
+$("leagueButton").addEventListener("click",showLeague);
+$("closeOptions").addEventListener("click",()=>{$("optionsPanel").style.display="none";});
+$("applyOptions").addEventListener("click",applyStadiumOptions);
+$("closeLeague").addEventListener("click",()=>{$("leaguePanel").style.display="none";});
+$("takePenalty").addEventListener("click",takePenalty);
+$("skill").addEventListener("pointerdown",e=>{e.preventDefault();skillMove();});
+$("subButton").addEventListener("click",openSubstitutions);
+$("makeSub").addEventListener("click",makeSubstitution);
+$("closeSubs").addEventListener("click",()=>{$("subPanel").style.display="none";});
+function project(x,z){
+ const horizon=H*.13;
+ const base=H*.91;
+ const scale=(H*.78)/(pitch.h+18);
+ const depth=(z+52)/104;
+ const y=horizon+depth*(base-horizon);
+ const perspective=.55+depth*.62;
+ const cameraOffset=active?clamp(active.x,-22,22)*2.2:0;
+
+ return{
+  x:W/2+(x*scale*perspective)-cameraOffset,
+  y,
+  scale:scale*perspective
+ };
+}
+
+function drawPitch(){
+ const top=H*.13;
+ const bottom=H*.91;
+ const left=W*.08;
+ const right=W*.92;
+
+ ctx.fillStyle="#0a5728";
+ ctx.fillRect(0,0,W,H);
+
+ ctx.beginPath();
+ ctx.moveTo(left,top);
+ ctx.lineTo(right,top);
+ ctx.lineTo(W*.99,bottom);
+ ctx.lineTo(W*.01,bottom);
+ ctx.closePath();
+ ctx.fillStyle="#177c38";
+ ctx.fill();
+
+ for(let i=0;i<10;i++){
+  const z1=-52+i*10.4;
+  const z2=z1+10.4;
+  const a=project(-35,z1);
+  const b=project(35,z2);
+
+  ctx.beginPath();
+  ctx.moveTo(a.x,a.y);
+  ctx.lineTo(project(35,z1).x,project(35,z1).y);
+  ctx.lineTo(b.x,b.y);
+  ctx.lineTo(project(-35,z2).x,project(-35,z2).y);
+  ctx.closePath();
+
+  ctx.fillStyle=i%2?"#18823a":"#208b40";
+  ctx.fill();
+ }
+
+ ctx.strokeStyle="#fff";
+ ctx.lineWidth=2;
+ ctx.lineCap="round";
+
+ function line(x1,z1,x2,z2){
+  const a=project(x1,z1);
+  const b=project(x2,z2);
+
+  ctx.beginPath();
+  ctx.moveTo(a.x,a.y);
+  ctx.lineTo(b.x,b.y);
+  ctx.stroke();
+ }
+
+ line(-35,-52,35,-52);
+ line(-35,52,35,52);
+ line(-35,-52,-35,52);
+ line(35,-52,35,52);
+ line(-35,0,35,0);
+
+ function box(x1,z1,x2,z2){
+  line(x1,z1,x2,z1);
+  line(x2,z1,x2,z2);
+  line(x2,z2,x1,z2);
+  line(x1,z2,x1,z1);
+ }
+
+ box(-20,-52,20,-39);
+ box(-20,39,20,52);
+
+ const c=project(0,0);
+
+ ctx.beginPath();
+ ctx.ellipse(
+  c.x,c.y,
+  project(10,0).x-c.x,
+  Math.max(5,project(0,10).y-c.y),
+  0,0,Math.PI*2
+ );
+ ctx.stroke();
+
+ for(const z of [-52,52]){
+  const a=project(-5,z);
+  const b=project(5,z);
+
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.moveTo(a.x,a.y);
+  ctx.lineTo(b.x,b.y);
+  ctx.stroke();
+ }
+}
+
+function drawPlayer(p){
+ const q=project(p.x,p.z);
+ const r=clamp(9*q.scale,5,15);
+ const isHome=p.team==="home";
+
+ ctx.save();
+ ctx.translate(q.x,q.y);
+ if(celebrationUntil>performance.now()&&p.team===celebrationSide){
+  ctx.translate(0,-Math.abs(Math.sin(performance.now()/95+p.phase))*r*1.8);
+ }
+
+ ctx.fillStyle="#0006";
+ ctx.beginPath();
+ ctx.ellipse(0,r*.45,r*.85,r*.35,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle=isHome?
+  (p.role==="GK"?"#ffdc25":"#1856d9"):
+  "#d92525";
+
+ ctx.beginPath();
+ ctx.ellipse(0,0,r*.65,r*.85,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle=isHome?"#168c42":"#eee";
+ ctx.fillRect(-r*.55,r*.35,r*1.1,r*.38);
+
+ ctx.fillStyle="#c98b68";
+ ctx.beginPath();
+ ctx.arc(0,-r*.9,r*.34,0,Math.PI*2);
+ ctx.fill();
+
+ if(p===active){
+  ctx.strokeStyle="#ffe34b";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.arc(0,0,r*1.25,0,Math.PI*2);
+  ctx.stroke();
+ }
+
+ if(r>8){
+  ctx.fillStyle="#fff";
+  ctx.font="bold 9px Arial";
+  ctx.textAlign="center";
+  ctx.fillText(p.name.split(" ")[0],0,-r*1.45);
+ }
+
+ ctx.restore();
+}
+
+function drawReferee(){
+ const q=project(referee.x,referee.z);
+ const r=clamp(8*q.scale,5,11);
+ ctx.save();ctx.translate(q.x,q.y);
+ ctx.fillStyle="#0007";ctx.beginPath();ctx.ellipse(0,r*.5,r*.8,r*.3,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#171717";ctx.beginPath();ctx.ellipse(0,0,r*.58,r*.8,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#d8a17b";ctx.beginPath();ctx.arc(0,-r*.85,r*.32,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#fff";ctx.fillRect(-r*.48,r*.25,r*.96,r*.12);
+ ctx.restore();
+}
+
+function drawBall(){
+ const q=project(ball.x,ball.z);
+ const r=clamp(4*q.scale,3,7);
+
+ ctx.fillStyle="#0006";
+ ctx.beginPath();
+ ctx.ellipse(q.x,q.y+r*1.1,r*1.3,r*.5,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#fff";
+ ctx.beginPath();
+ ctx.arc(q.x,q.y,r,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.strokeStyle="#222";
+ ctx.lineWidth=1;
+ ctx.stroke();
+}
+
+function moveToward(p,x,z,dt,speed=p.speed){
+ const dx=x-p.x;
+ const dz=z-p.z;
+ const d=Math.hypot(dx,dz);
+ const tiredFactor=0.55+(p.fitness/100)*0.45;
+ const injuryFactor=seconds<p.injuredUntil?0.55:1;
+ const actualSpeed=speed*tiredFactor*injuryFactor;
+
+ if(d>.2){
+  const step=Math.min(d,actualSpeed*dt);
+
+  p.x+=dx/d*step;
+  p.z+=dz/d*step;
+  p.angle=Math.atan2(dx,dz);
+ }
+
+ p.x=clamp(p.x,-32,32);
+ p.z=clamp(p.z,-50,50);
+}
+
+function nearest(team){
+ let best=null,d=1e9;
+
+ for(const p of team){
+  if(p.role==="GK")continue;
+
+  const n=Math.hypot(p.x-ball.x,p.z-ball.z);
+
+  if(n<d){
+   d=n;
+   best=p;
+  }
+ }
+
+ return best;
+}
+
+function updateUser(dt){
+ if(!active)return;
+
+ let dx=0,dz=0;
+
+ if(keys.w||keys.arrowup)dz-=1;
+ if(keys.s||keys.arrowdown)dz+=1;
+ if(keys.a||keys.arrowleft)dx-=1;
+ if(keys.d||keys.arrowright)dx+=1;
+
+ const n=Math.hypot(dx,dz);
+
+ if(n){
+  dx/=n;
+  dz/=n;
+
+  const sprinting=!!(keys.shift||keys.sprint) && active.fitness>5 && seconds>=active.injuredUntil;
+  const movementSpeed=sprinting?12:8;
+  active.x+=dx*movementSpeed*dt;
+  active.z+=dz*movementSpeed*dt;
+  active.angle=Math.atan2(dx,dz);
+
+  if(sprinting){
+   active.fitness=Math.max(0,active.fitness-9*dt);
+  }else{
+   active.fitness=Math.min(100,active.fitness+2*dt);
+  }
+ }
+
+ active.x=clamp(active.x,-32,32);
+ active.z=clamp(active.z,-50,50);
+
+ if(!carrier&&Math.hypot(ball.x-active.x,ball.z-active.z)<1.8&&Math.hypot(ball.vx,ball.vz)<8){
+  carrier=active;
+  lastHomeTouch=active;
+  active.matchPoints+=1;
+
+  setMessage("BALL CONTROL");
+  commentary(active.name+" has the ball.");
+ }
+
+ if(carrier===active){
+  ball.x=active.x+Math.sin(active.angle)*1.1;
+  ball.z=active.z+Math.cos(active.angle)*1.1;
+  ball.vx=ball.vz=0;
+ }
+}
+
+function updateAI(team,dt,side){
+ const chaser=nearest(team);
+
+ for(const p of team){
+  if(p.role==="GK"||sentOff.has(p)||(side==="home"&&p===active))continue;
+
+  let tx=p.homeX+ball.x*.25;
+  let tz=p.homeZ+(ball.z-p.homeZ)*.15+(side==="home"?-2:2);
+
+  if(p===chaser){
+   tx=ball.x;
+   tz=ball.z;
+  }
+
+  moveToward(p,tx,tz,dt,p===chaser?5.4:3.1);
+ }
+
+ if(side==="away"&&chaser&&carrier&&carrier.team==="home"&&Math.hypot(chaser.x-carrier.x,chaser.z-carrier.z)<1.35&&Math.random()<Math.min(.08,dt*1.7)){
+  awardFoul(chaser,"away");
+  return;
+ }
+ if(side==="away"&&chaser&&Math.hypot(chaser.x-ball.x,chaser.z-ball.z)<1.7&&chaser.cool<=0){
+  chaser.cool=1.6;
+  carrier=null;
+  lastAwayTouch=chaser;
+  chaser.matchPoints+=1;
+
+  ball.vx=clamp((active.x-ball.x)*.5,-6,6);
+  ball.vz=18;
+
+  setMessage("OPPONENTS ATTACK");
+  commentary("The opponents are on the attack!");
+ }
+
+ for(const p of team){
+  p.cool=Math.max(0,p.cool-dt);
+ }
+}
+
+let keeperSaveCooldown=0;
+let opponentSaveCooldown=0;
+
+function updateKeeper(p,z,isHomeGoal,dt){
+ const tx=clamp(ball.x,-4.5,4.5);
+ const danger=isHomeGoal?ball.z>25:ball.z< -25;
+
+ moveToward(p,tx,danger?z+(isHomeGoal?-2:2):z,dt,3.8);
+
+ const incoming=isHomeGoal?
+  ball.vz>0&&ball.z>z-13:
+  ball.vz<0&&ball.z<z+13;
+
+ const cooldown=isHomeGoal?keeperSaveCooldown:opponentSaveCooldown;
+
+ if(incoming&&cooldown<=0&&Math.abs(ball.x-p.x)<5&&Math.abs(ball.z-z)<5){
+  carrier=null;
+
+  ball.vx=ball.x<p.x?-8:8;
+  ball.vz=isHomeGoal?-13:13;
+
+  if(isHomeGoal){
+   keeperSaveCooldown=1.5;
+   setMessage("PRINCE MAKES THE SAVE!");
+   commentary("Brilliant save by Prince!");
+  }else{
+   opponentSaveCooldown=1.5;
+   setMessage("OPPONENT KEEPER SAVE!");
+   commentary("A good save by the opponent goalkeeper!");
+  }
+ }
+
+ if(isHomeGoal){
+  keeperSaveCooldown=Math.max(0,keeperSaveCooldown-dt);
+ }else{
+  opponentSaveCooldown=Math.max(0,opponentSaveCooldown-dt);
+ }
+}
+
+function shoot(){
+ if(!started||finished||halftimePaused||celebrationUntil>performance.now()||performance.now()-lastAction<260)return;
+
+ lastAction=performance.now();
+
+ if(carrier!==active&&Math.hypot(ball.x-active.x,ball.z-active.z)>3){
+  setMessage("GET CLOSER TO THE BALL");
+  return;
+ }
+
+ carrier=null;
+ lastHomeTouch=active;
+ active.matchPoints+=2;
+
+ ball.vx=Math.sin(active.angle)*8;
+ ball.vz=Math.cos(active.angle)*29;
+
+ setMessage("SHOT!");
+ beep(180,.1);
+ commentary(active.name+" takes the shot!");
+}
+
+function passBall(){
+ if(!started||finished||halftimePaused||celebrationUntil>performance.now()||performance.now()-lastAction<260)return;
+
+ lastAction=performance.now();
+
+ if(carrier!==active&&Math.hypot(ball.x-active.x,ball.z-active.z)>3){
+  setMessage("GET CLOSER TO THE BALL");
+  return;
+ }
+
+ let target=null,best=1e9;
+
+ for(const p of home){
+  if(p===active||p.role==="GK")continue;
+
+  const d=Math.hypot(p.x-active.x,p.z-active.z)+(p.z>active.z?8:0);
+
+  if(d<best){
+   best=d;
+   target=p;
+  }
+ }
+
+ if(!target)return;
+
+ const dx=target.x-ball.x;
+ const dz=target.z-3-ball.z;
+ const n=Math.hypot(dx,dz)||1;
+
+ carrier=null;
+ lastHomeTouch=active;
+ active.matchPoints+=1;
+
+ ball.vx=dx/n*22;
+ ball.vz=dz/n*22;
+
+ setMessage("PASS TO "+target.name.toUpperCase());
+ beep(520,.08);
+
+ commentary("A pass from "+active.name+" to "+target.name+".");
+}
+
+function tackle(){
+ if(!started||finished||halftimePaused||celebrationUntil>performance.now()||performance.now()-lastTackle<800)return;
+ lastTackle=performance.now();
+ let opponent=null,distance=1e9;
+ for(const p of away){
+  if(p.role==="GK"||sentOff.has(p))continue;
+  const d=Math.hypot(p.x-active.x,p.z-active.z);
+  if(d<distance){distance=d;opponent=p;}
+ }
+ if(opponent&&distance<4){
+  // A mistimed challenge can be penalised by the referee.
+  if(Math.random()<.28){awardFoul(active,"home");return;}
+  carrier=null;
+  const dx=ball.x-active.x,dz=ball.z-active.z,n=Math.hypot(dx,dz)||1;
+  ball.vx=dx/n*12;ball.vz=dz/n*12;
+  active.matchPoints+=2;
+  if(Math.random()<.12){active.injuredUntil=seconds+35;setMessage(active.name.toUpperCase()+" IS INJURED!");commentary(active.name+" has picked up an injury!");}
+  else{setMessage("GREAT TACKLE!");commentary("Excellent tackle by "+active.name+"!");}
+  beep(300,.1);
+ }else setMessage("NO OPPONENT CLOSE ENOUGH");
+}
+
+function switchPlayer(){
+ let p=null,d=1e9;
+
+ for(const x of home){
+  if(x.role==="GK"||x===active)continue;
+
+  const n=Math.hypot(x.x-ball.x,x.z-ball.z);
+
+  if(n<d){
+   d=n;
+   p=x;
+  }
+ }
+
+ if(p){
+  active=p;
+  setMessage("CONTROLLING "+p.name.toUpperCase());
+  commentary("Now controlling "+p.name+".");
+ }
+}
+
+function goal(side){
+ if(celebrationUntil>performance.now())return;
+
+ let scorer=null;
+
+ if(side==="home"){
+  homeScore++;
+  scorer=lastHomeTouch;
+
+  if(scorer){
+   scorer.goals++;
+   scorer.matchPoints+=5;
+  }
+
+  const name=scorer?scorer.name:"Freetown United";
+
+  setMessage("GOAL! "+name.toUpperCase()+" SCORES!");
+  $("celebration").textContent="GOAL! "+name.toUpperCase()+"!";
+
+  say("Goal! "+name+" scores for Freetown United!");
+
+ }else{
+  awayScore++;
+  scorer=lastAwayTouch;
+
+  if(scorer){
+   scorer.goals++;
+   scorer.matchPoints+=5;
+  }
+
+  const name=scorer?scorer.name:"The opponents";
+
+  setMessage("GOAL FOR THE OPPONENTS!");
+  $("celebration").textContent="OPPONENTS SCORE!";
+
+  say("Goal for the opponents! "+name+" scores!");
+ }
+
+ updateScore();
+
+ celebrationSide=side;
+ celebrationUntil=performance.now()+3000;
+
+ $("celebration").style.display="block";
+
+ resetPositions();
+}
+
+function updateBall(dt){
+ if(carrier)return;
+
+ ball.x+=ball.vx*dt;
+ ball.z+=ball.vz*dt;
+
+ const f=Math.pow(.985,dt*60);
+
+ ball.vx*=f;
+ ball.vz*=f;
+
+ if(Math.abs(ball.vx)<.08)ball.vx=0;
+ if(Math.abs(ball.vz)<.08)ball.vz=0;
+
+ if(Math.abs(ball.x)>34){
+  ball.x=clamp(ball.x,-34,34);
+  ball.vx*=-.7;
+ }
+
+ if(ball.z< -53||ball.z>53){
+  if(Math.abs(ball.x)<5.5){
+   goal(ball.z>53?"home":"away");
+   return;
+  }else{
+   ball.z=clamp(ball.z,-52,52);
+   ball.vz*=-.65;
+  }
+ }
+
+ for(const p of players){
+  if(p.role==="GK")continue;
+
+  const d=Math.hypot(ball.x-p.x,ball.z-p.z);
+
+  if(d<.9&&Math.hypot(ball.vx,ball.vz)<4){
+   carrier=p;
+
+   if(p.team==="home"){
+    active=p;
+    lastHomeTouch=p;
+    p.matchPoints+=1;
+    commentary(p.name+" controls the ball.");
+   }else{
+    lastAwayTouch=p;
+    p.matchPoints+=1;
+    commentary("The opponents have possession.");
+   }
+
+   ball.vx=ball.vz=0;
+   break;
+  }
+ }
+}
+
+function getManOfTheMatch(){
+ let best=null;
+
+ for(const p of players){
+  if(!best||p.matchPoints>best.matchPoints||
+    (p.matchPoints===best.matchPoints&&p.goals>best.goals)){
+   best=p;
+  }
+ }
+
+ return best;
+}
+
+function showHalfTime(){
+ halftimePaused=true;
+ halfTimeReached=true;
+
+ $("halfScore").textContent=
+  "Freetown United "+homeScore+" - "+awayScore+" Opponents";
+
+ $("halfPanel").style.display="flex";
+
+ setMessage("HALF TIME!");
+
+ say("Half time! Freetown United "+homeScore+
+     ", opponents "+awayScore+".");
+}
+
+function continueSecondHalf(){
+ if(!halftimePaused||finished)return;
+
+ halftimePaused=false;
+ $("halfPanel").style.display="none";
+
+ setMessage("SECOND HALF STARTED!");
+
+ say("The second half is underway. Good luck Freetown United!");
+
+ last=performance.now();
+}
+
+function finishMatch(){
+ seconds=300;finished=true;started=false;halftimePaused=false;
+ updateClock();
+ $("halfPanel").style.display="none";
+ $("celebration").style.display="none";
+ if(homeScore===awayScore){
+  beginPenaltyShootout();
+  return;
+ }
+ recordLeagueResult();
+ showFullTimePanel("FULL TIME!");
+}
+function showFullTimePanel(heading){
+ const motm=getManOfTheMatch();
+ const motmName=motm?motm.name+" ("+(motm.team==="home"?"Freetown United":"Opponents")+")":"No player selected";
+ $("finalScore").textContent="Freetown United "+homeScore+" - "+awayScore+" Opponents";
+ $("motmText").textContent="MAN OF THE MATCH: "+motmName;
+ $("fullPanel").querySelector("h1").textContent=heading;
+ $("fullPanel").style.display="flex";
+ setMessage("FULL TIME!");
+ say("Full time! Freetown United "+homeScore+", opponents "+awayScore+". Man of the match is "+motmName+".");
+}
+
+function updateFitness(dt){
+ for(const p of players){
+  // Everyone gradually uses energy during the match.
+  p.fitness=Math.max(0,p.fitness-0.18*dt);
+  if(seconds>=p.injuredUntil)p.injuredUntil=0;
+ }
+}
+
+function updateFitnessDisplay(){
+ if(!active)return;
+ const injured=seconds<active.injuredUntil;
+ $("fitness").textContent="FITNESS: "+Math.round(active.fitness)+"%"+(injured?" | INJURED":"");
+ $("fitness").style.color=injured?"#ff6969":active.fitness<30?"#ff9b42":"#7dff9b";
+}
+
+function update(dt){
+ if(!started||finished||halftimePaused)return;
+ if(freeKickUntil&&performance.now()<freeKickUntil){
+  updateClock();
+  return;
+ }
+ if(freeKickUntil&&performance.now()>=freeKickUntil){
+  freeKickUntil=0;
+  setMessage("FREE KICK! TAKE YOUR SHOT OR PASS");
+ }
+
+ if(celebrationUntil>0){
+  if(performance.now()<celebrationUntil)return;
+
+  celebrationUntil=0;
+  $("celebration").style.display="none";
+  celebrationSide=null;
+ }
+
+ seconds+=dt;
+
+ if(!halfTimeReached&&seconds>=150){
+  seconds=150;
+  updateClock();
+  showHalfTime();
+  return;
+ }
+
+ if(seconds>=300){
+  finishMatch();
+  return;
+ }
+
+ updateClock();
+
+ updateFitness(dt);
+ updateFitnessDisplay();
+ updateUser(dt);
+ updateAI(home,dt,"home");
+ updateAI(away,dt,"away");
+
+ updateKeeper(keeper,46,true,dt);
+ updateKeeper(oppKeeper,-46,false,dt);
+
+ updateBall(dt);
+}
+
+function drawWeather(){
+ weatherCtx.clearRect(0,0,weatherCanvas.width,weatherCanvas.height);
+ if(weatherMode!=="rain")return;
+ weatherCtx.strokeStyle="#b8dfff99";weatherCtx.lineWidth=1;
+ for(let i=0;i<85;i++){
+  const x=(i*97+performance.now()*.32)%weatherCanvas.width;
+  const y=(i*61+performance.now()*.8)%weatherCanvas.height;
+  weatherCtx.beginPath();weatherCtx.moveTo(x,y);weatherCtx.lineTo(x-5,y+15);weatherCtx.stroke();
+ }
+}
+function applyStadiumOptions(){
+ weatherMode=$("weatherSelect").value;timeMode=$("timeSelect").value;
+ $("weatherLabel").textContent=(weatherMode==="rain"?"Rainy":"Clear")+" weather · "+(timeMode==="night"?"Night match":"Day match");
+ $("optionsPanel").style.display="none";
+ setMessage(weatherMode==="rain"?"RAIN HAS STARTED":timeMode==="night"?"NIGHT MATCH LIGHTS ON":"STADIUM CONDITIONS UPDATED");
+}
+function updateRefBadge(){
+ $("refBadge").textContent="REFEREE: "+fouls+" FOULS | YELLOW: "+yellowCards+" | RED: "+redCards;
+}
+function awardFoul(offender=active,side="home"){
+ if(!offender)return;
+ fouls++;
+ let card="NO CARD";
+ const hadYellow=offender.yellowCard===true;
+ const roll=Math.random();
+ if(hadYellow||roll<.035){
+  redCards++;offender.redCard=true;sentOff.add(offender);card="RED CARD";
+  if(offender.team==="home"){
+   if(active===offender){active=home.find(p=>p!==offender&&p.role!=="GK"&&!sentOff.has(p))||keeper;}
+   carrier=null;
+  }
+ }else if(roll<.30){
+  offender.yellowCard=true;yellowCards++;card="YELLOW CARD";
+ }
+ const foulX=ball.x,foulZ=ball.z;
+ freeKickSide=side==="home"?"away":"home";
+ freeKickSpot={x:clamp(foulX,-29,29),z:clamp(foulZ,-46,46)};
+ freeKickUntil=performance.now()+1800;
+ carrier=null;ball.vx=ball.vz=0;
+ ball.x=freeKickSpot.x;ball.z=freeKickSpot.z;
+ referee.x=clamp(foulX+3,-30,30);referee.z=clamp(foulZ+2,-48,48);
+ setMessage("REFEREE: FOUL! "+card+" — FREE KICK");
+ commentary("The referee blows the whistle. Foul by "+offender.name+". "+card+". Free kick.");
+ updateRefBadge();
+}
+
+function skillMove(){
+ if(!started||finished||halftimePaused||performance.now()<skillCooldown)return;
+ skillCooldown=performance.now()+2200;
+ if(carrier!==active&&Math.hypot(ball.x-active.x,ball.z-active.z)>2.8){setMessage("GET CLOSE TO THE BALL TO SKILL");return;}
+ const forwardX=Math.sin(active.angle),forwardZ=Math.cos(active.angle);
+ ball.x=active.x+forwardX*2.5+rand(-1,1);
+ ball.z=active.z+forwardZ*2.5;
+ ball.vx=forwardX*13+rand(-3,3);ball.vz=forwardZ*13;
+ carrier=null;active.matchPoints+=2;
+ setMessage("SKILL MOVE! "+active.name.toUpperCase());
+ commentary(active.name+" beats the defender with a skill move!");
+}
+function showLeague(){
+ const body=$("leagueTable").querySelector("tbody");body.innerHTML="";
+ const sorted=league.slice().sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
+ for(const t of sorted){const tr=document.createElement("tr");tr.innerHTML="<td>"+t.name+"</td><td>"+t.p+"</td><td>"+t.w+"</td><td>"+t.d+"</td><td>"+t.l+"</td><td>"+t.pts+"</td>";body.appendChild(tr);}
+ $("leagueSummary").textContent="Played: "+league.reduce((n,t)=>n+t.p,0)/2+" team matches";
+ const us=league.find(t=>t.name==="Freetown United");
+ $("trophyText").textContent=us.p>=3&&us.pts>=league.filter(t=>t.name!=="Freetown United").reduce((m,t)=>Math.max(m,t.pts),0)?"🏆 LEAGUE CHAMPIONS!":"Keep playing to win the league trophy.";
+ $("leagueFixture").textContent="Next fixture: Freetown United vs "+(leaguePlayed?"League rivals":"Opponents");
+ $("leaguePanel").style.display="flex";
+}
+function recordLeagueResult(){
+ if(leaguePlayed)return;
+ leaguePlayed=true;
+ const a=league.find(t=>t.name==="Freetown United"),b=league.find(t=>t.name==="Opponents");
+ a.p++;b.p++;a.gf+=homeScore;a.ga+=awayScore;b.gf+=awayScore;b.ga+=homeScore;
+ if(homeScore>awayScore){a.w++;a.pts+=3;b.l++;}
+ else if(homeScore<awayScore){b.w++;b.pts+=3;a.l++;}
+ else{a.d++;b.d++;a.pts++;b.pts++;}
+ // Simulated results for the other league fixture.
+ const c=league.find(t=>t.name==="Bo Rangers"),d=league.find(t=>t.name==="East End Lions");
+ if(c.p===0&&d.p===0){const x=Math.floor(Math.random()*4),y=Math.floor(Math.random()*4);c.p++;d.p++;c.gf+=x;c.ga+=y;d.gf+=y;d.ga+=x;if(x>y){c.w++;c.pts+=3;d.l++;}else if(y>x){d.w++;d.pts+=3;c.l++;}else{c.d++;d.d++;c.pts++;d.pts++;}}
+}
+function beginPenaltyShootout(){
+ started=false;finished=true;penaltyMode=true;
+ penaltyTurn=0;homePenalties=0;awayPenalties=0;penaltyAttempts=0;
+ $("fullPanel").style.display="none";
+ $("penaltyPanel").style.display="flex";
+ $("penaltyScore").textContent="Freetown United 0 - 0 Opponents";
+ $("penaltyText").textContent="A draw! You take the first penalty. Each team takes five, then sudden death if needed.";
+ $("takePenalty").textContent="TAKE PENALTY";
+ $("takePenalty").disabled=false;
+ say("The match is a draw. We are going to a penalty shootout!");
+}
+function takePenalty(){
+ if(!penaltyMode)return;
+ // One button press takes Freetown's kick and then simulates the opponents' reply.
+ const homeScored=Math.random()>.28;
+ if(homeScored)homePenalties++;
+ const awayScored=Math.random()>.30;
+ if(awayScored)awayPenalties++;
+ penaltyAttempts+=2;
+ $("penaltyScore").textContent="Freetown United "+homePenalties+" - "+awayPenalties+" Opponents";
+ $("penaltyText").textContent="Your kick: "+(homeScored?"GOAL":"SAVED")+". Opponents: "+(awayScored?"GOAL":"SAVED")+".";
+ beep(homeScored?780:230,.2);
+ if(penaltyAttempts>=10&&homePenalties!==awayPenalties){finishPenaltyShootout();return;}
+ if(penaltyAttempts>=10&&homePenalties===awayPenalties){
+  $("penaltyText").textContent="SUDDEN DEATH! Both teams were level after five kicks. Take the next pair.";
+ }
+ $("takePenalty").textContent="TAKE NEXT PENALTY PAIR";
+}
+
+function finishPenaltyShootout(){
+ penaltyMode=false;
+ $("penaltyPanel").style.display="none";
+ const winner=homePenalties>awayPenalties?"Freetown United":"Opponents";
+ recordLeagueResult();
+ $("finalScore").textContent="Full time: "+homeScore+" - "+awayScore+" | Penalties "+homePenalties+" - "+awayPenalties;
+ $("motmText").textContent="SHOOTOUT WINNER: "+winner;
+ $("fullPanel").querySelector("h1").textContent="SHOOTOUT COMPLETE";
+ $("fullPanel").style.display="flex";
+ say(winner+" win the penalty shootout!");
+}
+
+function render(){
+ ctx.clearRect(0,0,W,H);
+
+ drawPitch();
+
+ for(const p of players.slice().sort((a,b)=>a.z-b.z)){
+  if(!sentOff.has(p))drawPlayer(p);
+ }
+ drawReferee();
+ drawBall();
+}
+
+function loop(t){
+ const dt=Math.min(.04,(t-last)/1000||0);
+
+ last=t;
+
+ update(dt);
+ render();
+
+ requestAnimationFrame(loop);
+}
+
+function resetNewMatch(){
+ home=startingHome.slice();
+ bench=startingBench.map(p=>({...p}));
+ players=home.concat(away);
+ substitutionsMade=0;
+ sentOff.clear();fouls=0;yellowCards=0;redCards=0;freeKickUntil=0;freeKickSpot=null;
+ updateRefBadge();
+ updateSubButton();
+ homeScore=0;
+ awayScore=0;
+ seconds=0;
+
+ finished=false;
+ started=false;
+ halftimePaused=false;
+ halfTimeReached=false;
+
+ celebrationUntil=0;
+ celebrationSide=null;
+
+ lastHomeTouch=null;
+ lastAwayTouch=null;
+
+ keeperSaveCooldown=0;
+ opponentSaveCooldown=0;
+
+ for(const p of players){
+  p.goals=0;
+  p.matchPoints=0;
+  p.cool=0;
+  p.fitness=100;
+  p.injuredUntil=0;
+ }
+
+ $("score").textContent="FRE 0 - 0 OPP";
+ $("clock").textContent="00:00";
+
+ $("halfPanel").style.display="none";
+ $("fullPanel").style.display="none";
+ $("celebration").style.display="none";
+
+ $("start").textContent="START MATCH";
+ $("start").style.display="block";
+ $("makeSub").disabled=false;
+
+ resetPositions();
+
+ const real3DPanel=document.getElementById("real3DPanel");
+document.getElementById("real3DButton").addEventListener("click",()=>{real3DPanel.style.display="block";});
+document.getElementById("closeReal3D").addEventListener("click",()=>{real3DPanel.style.display="none";});
+
+setMessage("TAP START TO PLAY");
+ updateFitnessDisplay();
+}
+
+function startMatch(){
+ if(finished){
+  resetNewMatch();
+ }
+
+ if(halftimePaused)return;
+
+ started=true;
+
+ $("start").style.display="none";
+
+ setMessage("MATCH STARTED - GOOD LUCK!");
+
+ last=performance.now();
+
+ commentary("The match is underway. Come on Freetown United!");
+}
+
+$("start").addEventListener("click",startMatch);
+
+$("continueMatch").addEventListener("click",continueSecondHalf);
+
+$("replay").addEventListener("click",()=>{
+ resetNewMatch();
+ startMatch();
+});
+
+window.addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+
+ keys[k]=true;
+
+ if(e.code==="Space"){
+  e.preventDefault();
+  shoot();
+ }
+
+ if(k==="p")passBall();
+ if(k==="t")tackle();
+ if(k==="c")switchPlayer();
+ if(k==="e")skillMove();
+});
+
+window.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+function bindMove(id,key){
+ const b=$(id);
+
+ const down=e=>{
+  e.preventDefault();
+  keys[key]=true;
+ };
+
+ const up=e=>{
+  e.preventDefault();
+  keys[key]=false;
+ };
+
+ b.addEventListener("pointerdown",down);
+ b.addEventListener("pointerup",up);
+ b.addEventListener("pointercancel",up);
+ b.addEventListener("lostpointercapture",up);
+}
+
+bindMove("up","w");
+bindMove("down","s");
+bindMove("left","a");
+bindMove("right","d");
+
+$("shoot").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ shoot();
+});
+
+$("pass").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ passBall();
+});
+
+$("tackle").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ tackle();
+});
+
+$("switch").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ switchPlayer();
+});
+
+const sprintButton=$("sprint");
+sprintButton.addEventListener("pointerdown",e=>{e.preventDefault();keys.sprint=true;});
+const stopSprint=e=>{if(e)e.preventDefault();keys.sprint=false;};
+sprintButton.addEventListener("pointerup",stopSprint);
+sprintButton.addEventListener("pointercancel",stopSprint);
+sprintButton.addEventListener("lostpointercapture",stopSprint);
+
+setMessage("TAP START TO PLAY");
+updateSubButton();
+updateRefBadge();
+refreshSubChoices();
+updateFitnessDisplay();
+
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
