@@ -1506,10 +1506,6 @@ function resetNewMatch(){
 
  resetPositions();
 
- const real3DPanel=document.getElementById("real3DPanel");
-document.getElementById("real3DButton").addEventListener("click",()=>{real3DPanel.style.display="block";});
-document.getElementById("closeReal3D").addEventListener("click",()=>{real3DPanel.style.display="none";});
-
 setMessage("TAP START TO PLAY");
  updateFitnessDisplay();
 }
@@ -1531,6 +1527,18 @@ function startMatch(){
 
  commentary("The match is underway. Come on Freetown United!");
 }
+
+// 3D preview controls: register once when the page loads, not during match reset.
+const real3DPanel=document.getElementById("real3DPanel");
+const real3DButton=document.getElementById("real3DButton");
+const closeReal3DButton=document.getElementById("closeReal3D");
+real3DButton.addEventListener("click",()=>{
+ real3DPanel.style.display="block";
+ real3DPanel.scrollTop=0;
+});
+closeReal3DButton.addEventListener("click",()=>{
+ real3DPanel.style.display="none";
+});
 
 $("start").addEventListener("click",startMatch);
 
@@ -1619,7 +1627,7 @@ refreshSubChoices();
 updateFitnessDisplay();
 
 requestAnimationFrame(loop);
-<!-- Latest game update -->
+
 })();
 </script>
 </body>
